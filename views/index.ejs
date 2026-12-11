@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Save the date!</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<main>
+  <section class="hero">
+    <img src="/img/photo.jpg" alt="Irene and Sylvan" class="photo">
+    <div class="details">
+      <p class="plain"><strong>save the date!</strong><br>
+      we are getting married<br>
+      </p><p>
+      <strong>september 4&ndash;6 2027</strong><br>
+      camp activities Saturday and Sunday<br>
+      ceremony, dinner and dancing Sunday<br>
+      breakfast and farewells Monday</p>
+      <p>
+      <b>sylvan lake, hopewell junction NY</b><br>
+      a summer camp 90 min north of NYC<br>
+      lodging onsite<br>
+        details to come</p>
+    </div>
+  </section>
+
+  <% if (!party) { %>
+    <p class="notice">This page needs your personal link. Check the email we sent you!</p>
+  <% } else { %>
+    <% if (error) { %><p class="notice"><%= error %></p><% } %>
+    <% if (saved) { %><p class="notice ok">Thanks! Your response has been saved.</p><% } %>
+    <form method="post" action="/rsvp">
+      <input type="hidden" name="party_id" value="<%= party.id %>">
+
+      <% party.invitees.forEach(function (inv) { %>
+        <div class="invitee" role="group" aria-label="<%= inv.name %>">
+          <span class="name"><%= inv.name %></span>
+          <div class="choices">
+          <label class="choice">
+            <input type="radio" name="rsvp_<%= inv.id %>" value="excited" <%= inv.rsvp === 'excited' ? 'checked' : '' %>>
+            <span>yay, i'm excited</span>
+          </label>
+          <label class="choice">
+            <input type="radio" name="rsvp_<%= inv.id %>" value="declined" <%= inv.rsvp === 'declined' ? 'checked' : '' %>>
+            <span>i can't attend</span>
+          </label>
+          </div>
+        </div>
+      <% }) %>
+
+      <textarea name="address" rows="3" <%= party.invitees.every(function (i) { return i.rsvp === 'declined'; }) ? 'hidden' : '' %> placeholder="please write your address so we can send you a proper invitation"><%= party.address || '' %></textarea>
+      <textarea name="comments" rows="3" placeholder="comments/questions?"><%= party.comments || '' %></textarea>
+      <button type="submit">save</button>
+    </form>
+    <script>
+      // Address box is shown (and required) unless every invitee has chosen "can't attend".
+      (function () {
+        var form = document.querySelector('form');
+        var address = form.elements.address;
+        var radios = form.querySelectorAll('input[type=radio]');
+        var names = [];
+        radios.forEach(function (r) { if (names.indexOf(r.name) < 0) names.push(r.name); });
+        function update() {
+          var allDeclined = names.every(function (n) {
+            var c = form.querySelector('input[name="' + n + '"]:checked');
+            return c && c.value === 'declined';
+          });
+          address.required = !allDeclined;
+          address.hidden = allDeclined;
+        }
+        form.addEventListener('change', update);
+        update();
+
+        // If anyone is excited, save in the background (so the page isn't reloaded)
+        // and play the celebration script. Otherwise the form submits normally.
+        form.addEventListener('submit', function (e) {
+          if (!form.querySelector('input[value="excited"]:checked')) return;
+          e.preventDefault();
+          fetch(form.action, { method: 'POST', body: new URLSearchParams(new FormData(form)) })
+            .then(function (res) {
+              if (!res.ok) { form.submit(); return; } // let the server show the error
+              var note = document.getElementById('saved-note');
+              if (!note) {
+                note = document.createElement('p');
+                note.id = 'saved-note';
+                note.className = 'notice ok';
+                note.textContent = 'Thanks! Your response has been saved.';
+                form.parentNode.insertBefore(note, form);
+              }
+              if (!document.getElementById('tdfw-script')) {
+                var s = document.createElement('script');
+                s.id = 'tdfw-script';
+                s.src = '/js/tdfw.js';
+                document.body.appendChild(s);
+              }
+            })
+            .catch(function () { form.submit(); });
+        });
+      })();
+    </script>
+  <% } %>
+</main>
+<footer>
+  <p>Your selections here are just to help us get a sense of who's available &mdash; formal invitations and RSVPs forthcoming</p>
+</footer>
+</body>
+</html>
