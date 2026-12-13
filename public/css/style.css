@@ -1,6 +1,15 @@
 :root { --grey: #d9d9d9; --ink: #111; --green: #0d3600; --cream: #fefff7; --cream-dark: #eef2dc; }
 * { box-sizing: border-box; }
 body { margin: 0; font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; color: var(--green); line-height: 1.4; font-size: 1.15rem; background-color: #fefff7;}
+/* camp illustration: large, faint, behind everything */
+body { position: relative; overflow-x: hidden; }
+body::before { content: ""; position: absolute; top: 2rem; right: 0; width: min(70vw, 720px); aspect-ratio: 3072 / 4080; background: url(/img/camp.svg) no-repeat right top / contain; opacity: 0.12; pointer-events: none; z-index: -1; }
+/* on narrow screens the photo covers the top, so hide the page-level art and put it full width behind the details text instead */
+@media (max-width: 700px) {
+  body::before { display: none; }
+  .details { position: relative; }
+  .details::before { content: ""; position: absolute; top: calc(85%); left: 70%; width: 100vw; aspect-ratio: 3072 / 4080; transform: translate(-50%, -50%); background: url(/img/camp.svg) no-repeat center / contain; opacity: 0.12; pointer-events: none; z-index: -1; }
+}
 main { max-width: 700px; margin: 0 auto; padding: 2rem 1rem 1em; }
 .hero { display: flex; gap: 2rem; align-items: center; flex-wrap: wrap; margin-bottom: 3rem; }
 .divider { border: 0; border-top: 2px dashed var(--green); margin: 0 0 2rem; }
