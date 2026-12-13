@@ -32,8 +32,8 @@
     <p class="notice">This page needs your personal link. Check the email we sent you!</p>
   <% } else { %>
     <% if (error) { %><p class="notice"><%= error %></p><% } %>
-    <% if (saved) { %><p class="notice ok">Thanks! Your response has been saved.</p><% } %>
-    <form method="post" action="/rsvp">
+    <% if (saved) { %><p class="notice ok">we're having a party!</p><% } %>
+    <form method="post" action="/rsvp" novalidate>
       <input type="hidden" name="party_id" value="<%= party.id %>">
 
       <% party.invitees.forEach(function (inv) { %>
@@ -75,9 +75,21 @@
         form.addEventListener('change', update);
         update();
 
-        // If anyone is excited, save in the background (so the page isn't reloaded)
-        // and play the celebration script. Otherwise the form submits normally.
+        // Instead of the browser's validation bubble: focus the address box and
+        // change its placeholder to a friendly nudge.
+        var nudges = 0;
+
         form.addEventListener('submit', function (e) {
+          if (address.required && !address.value.trim()) {
+            e.preventDefault();
+            address.placeholder = 'please ' + address.placeholder;
+            nudges++;
+            address.style.borderWidth = (2 + nudges) + 'px'; // 1px thicker each time
+            address.focus();
+            return;
+          }
+          // If anyone is excited, save in the background (so the page isn't reloaded)
+          // and play the celebration script. Otherwise the form submits normally.
           if (!form.querySelector('input[value="excited"]:checked')) return;
           e.preventDefault();
           fetch(form.action, { method: 'POST', body: new URLSearchParams(new FormData(form)) })
@@ -88,7 +100,7 @@
                 note = document.createElement('p');
                 note.id = 'saved-note';
                 note.className = 'notice ok';
-                note.textContent = 'Thanks! Your response has been saved.';
+                note.textContent = "We're having a party!";
                 form.parentNode.insertBefore(note, form);
               }
               if (!document.getElementById('tdfw-script')) {

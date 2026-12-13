@@ -5,7 +5,24 @@ const router = express.Router();
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const VALID_RSVP = new Set(['excited', 'declined']);
 
+// Dev-only sample party (?party_id=test): no database needed, nothing is saved.
+const TEST_ENABLED = process.env.NODE_ENV !== 'production';
+function testParty() {
+  return {
+    id: 'test',
+    isTest: true,
+    name: 'Test party',
+    address: null,
+    comments: null,
+    invitees: [
+      { id: 'test-1', name: 'Test Person', rsvp: null },
+      { id: 'test-2', name: 'Test Guest', rsvp: null },
+    ],
+  };
+}
+
 async function loadParty(partyId) {
+  if (TEST_ENABLED && partyId === 'test') return testParty();
   if (!partyId || !UUID_RE.test(partyId)) return null;
   const { rows } = await db.query('SELECT * FROM parties WHERE id = $1', [partyId]);
   if (!rows[0]) return null;
@@ -52,6 +69,8 @@ router.post('/rsvp', async (req, res, next) => {
       party.comments = comments;
       return res.status(400).render('index', { party, saved: false, error: 'Please enter your address so we can send you an invitation.' });
     }
+
+    if (party.isTest) return res.redirect('/?party_id=test&saved=1');
 
     const client = await db.pool.connect();
     try {

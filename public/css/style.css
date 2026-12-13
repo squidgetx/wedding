@@ -3,7 +3,7 @@
 body { margin: 0; font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; color: var(--green); line-height: 1.4; font-size: 1.15rem; background-color: #fefff7;}
 main { max-width: 700px; margin: 0 auto; padding: 2rem 1rem 1em; }
 .hero { display: flex; gap: 2rem; align-items: center; flex-wrap: wrap; margin-bottom: 3rem; }
-.divider { border: 0; border-top: 1.5px dashed var(--green); margin: 0 0 2rem; }
+.divider { border: 0; border-top: 2px dashed var(--green); margin: 0 0 2rem; }
 .photo { width: 280px; max-width: 100%; height: auto; }
 .details { flex: 1 1 280px; font-size: 14pt; }
 .details p { font-weight: 400; }
@@ -15,19 +15,26 @@ main { max-width: 700px; margin: 0 auto; padding: 2rem 1rem 1em; }
 .choices { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; justify-content: flex-end; margin-left: auto; }
 .choice { display: flex; align-items: center; }
 .choice input { position: absolute; opacity: 0; }
-.choice span { display: inline-block; border: 1.5px dotted var(--green); color: var(--green); background: var(--cream); padding: 1.1rem 1.5rem; cursor: pointer; }
-.choice:hover span { background: var(--cream-dark); }
+.choice span { display: inline-block; border: 2px dotted var(--green); color: var(--green); background: var(--cream); padding: 1.1rem 1.5rem; cursor: pointer; }
+.choice:hover span { animation: border-beat 0.6s infinite; }
 .choice input:checked + span { background: var(--green); color: var(--cream); }
 .choice input[value="declined"] + span { border-color: transparent; background: transparent; }
 .choice input[value="declined"]:checked + span { border-color: var(--green); background: var(--green); color: var(--cream); }
-.choice:hover input[value="declined"]:not(:checked) + span { border-color: var(--green); background: var(--cream-dark); }
+.choice:hover input[value="declined"]:not(:checked) + span { border-color: var(--green); }
+.choice:hover input[value="declined"] + span { animation: none; }
 .choice input:focus-visible + span { outline: 3px solid #36c; }
 form { max-width: 640px; }
-textarea { display: block; width: 100%; margin: 0 0 1rem; padding: 1.1rem 1.5rem; border: 1.5px dotted var(--green); color: var(--green); background: var(--cream); font: inherit; resize: vertical; }
+textarea { display: block; width: 100%; margin: 0 0 1rem; padding: 1.1rem 1.5rem; border: 2px dotted var(--green); color: var(--green); background: var(--cream); font: inherit; resize: vertical; }
 textarea:focus { outline: none; border-style: solid; }
 textarea::placeholder { color: var(--green); opacity: 0.6; }
-button { border: 1.5px dotted var(--green); color: var(--green); background: var(--cream); padding: 1.1rem 2.5rem; font: inherit; cursor: pointer; }
-button:hover { background: var(--cream-dark); }
+button { border: 2px dotted var(--green); color: var(--green); background: var(--cream); padding: 1.1rem 2.5rem; font: inherit; cursor: pointer; }
+button:hover { animation: border-beat 0.6s infinite; }
+/* 120bpm: 500ms per beat, three beats per cycle */
+@keyframes border-beat {
+  0%, 33.32% { border: 2px dotted; }
+  33.33%, 66.65% { border: 2px dashed; }
+  66.66%, 100% { border: 2px solid; }
+}
 footer { max-width: 700px; margin: 0 auto; padding: 0 1rem 3rem; font-size: 0.85rem; }
 footer p { max-width: 640px; margin: 0; }
 textarea[hidden] { display: none; }
