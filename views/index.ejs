@@ -26,11 +26,8 @@
     </div>
   </section>
 
-  <hr class="divider">
-
-  <% if (!party) { %>
-    <p class="notice">This page needs your personal link. Check the email we sent you!</p>
-  <% } else { %>
+  <% if (party) { %>
+    <hr class="divider">
     <% if (error) { %><p class="notice"><%= error %></p><% } %>
     <% if (saved) { %><p class="notice ok">we're having a party!</p><% } %>
     <form method="post" action="/rsvp" novalidate>
@@ -116,8 +113,10 @@
     </script>
   <% } %>
 </main>
+<% if (party) { %>
 <footer>
   <p>Your selections here are just to help us get a sense of who's available &mdash; formal invitations and RSVPs forthcoming</p>
 </footer>
+<% } %>
 </body>
 </html>
