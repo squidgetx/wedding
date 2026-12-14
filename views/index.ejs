@@ -38,7 +38,7 @@
     <% if (error) { %><p class="notice"><%= error %></p><% } %>
     <% if (saved) { %><p class="notice ok"><%= party.guests.length && party.guests.every(function (i) { return i.rsvp === 'declined'; }) ? "thanks for letting us know! we'll miss you" : 'welcome to camp!' %></p><% } %>
     <form method="post" action="/rsvp" novalidate>
-      <input type="hidden" name="party_id" value="<%= party.id %>">
+      <input type="hidden" name="party_id" value="<%= party.slug %>">
 
       <% party.guests.forEach(function (inv) { %>
         <div class="guest" role="group" aria-label="<%= inv.name %>">

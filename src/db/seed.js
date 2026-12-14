@@ -1,5 +1,6 @@
 // Dev-only sample data. Prints the RSVP URL for each party.
 const { pool } = require('./index');
+const { insertParty } = require('./slug');
 
 const parties = [
   { name: 'Irene & Jonathan', guests: ['Irene', 'Jonathan'] },
@@ -9,15 +10,11 @@ const parties = [
 (async () => {
   const base = process.env.BASE_URL || `http://localhost:${process.env.PORT || 3000}`;
   for (const p of parties) {
-    const { rows } = await pool.query(
-      'INSERT INTO parties (name) VALUES ($1) RETURNING id',
-      [p.name]
-    );
-    const id = rows[0].id;
+    const { id, slug } = await insertParty(pool, p.name);
     for (const name of p.guests) {
       await pool.query('INSERT INTO guests (party_id, name) VALUES ($1, $2)', [id, name]);
     }
-    console.log(`${p.name}: ${base}/?party_id=${id}`);
+    console.log(`${p.name}: ${base}/?party_id=${slug}`);
   }
   await pool.end();
 })().catch((err) => {

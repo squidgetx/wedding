@@ -9,6 +9,10 @@ CREATE TABLE IF NOT EXISTS parties (
   responded_at timestamptz,
   created_at   timestamptz NOT NULL DEFAULT now()
 );
+ALTER TABLE parties ADD COLUMN IF NOT EXISTS is_test boolean NOT NULL DEFAULT false;
+-- Short public id used in RSVP links (?party_id=<slug>). Backfilled and made NOT NULL by migrate.js.
+ALTER TABLE parties ADD COLUMN IF NOT EXISTS slug text;
+CREATE UNIQUE INDEX IF NOT EXISTS parties_slug_idx ON parties(slug);
 
 -- Rename from the old "invitees" table (no-op on fresh databases)
 DO $$
@@ -29,3 +33,15 @@ CREATE TABLE IF NOT EXISTS guests (
 );
 
 CREATE INDEX IF NOT EXISTS guests_party_idx ON guests(party_id);
+
+-- Test party, reachable at /?party_id=test
+DO $$
+BEGIN
+  IF NOT EXISTS (SELECT 1 FROM parties WHERE id = '00000000-0000-4000-8000-000000000001') THEN
+    INSERT INTO parties (id, name, slug, is_test) VALUES ('00000000-0000-4000-8000-000000000001', 'Test party', 'test', true);
+    INSERT INTO guests (party_id, name) VALUES
+      ('00000000-0000-4000-8000-000000000001', 'Test Person'),
+      ('00000000-0000-4000-8000-000000000001', 'Test Guest');
+  END IF;
+END $$;
+UPDATE parties SET slug = 'test' WHERE id = '00000000-0000-4000-8000-000000000001' AND slug IS NULL;

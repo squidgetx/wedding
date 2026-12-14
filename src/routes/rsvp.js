@@ -5,28 +5,14 @@ const router = express.Router();
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const VALID_RSVP = new Set(['excited', 'declined']);
 
-// Dev-only sample party (?party_id=test): no database needed, nothing is saved.
-const TEST_ENABLED = process.env.NODE_ENV !== 'production';
-function testParty() {
-  return {
-    id: 'test',
-    isTest: true,
-    name: 'Test party',
-    address: null,
-    comments: null,
-    guests: [
-      { id: 'test-1', name: 'Test Person', rsvp: null },
-      { id: 'test-2', name: 'Test Guest', rsvp: null },
-    ],
-  };
-}
-
-async function loadParty(partyId) {
-  if (TEST_ENABLED && partyId === 'test') return testParty();
-  if (!partyId || !UUID_RE.test(partyId)) return null;
-  const { rows } = await db.query('SELECT * FROM parties WHERE id = $1', [partyId]);
+// A party is addressed by its short slug (?party_id=k7m2qx); the full UUID also works.
+async function loadParty(ref) {
+  if (!ref || typeof ref !== 'string') return null;
+  const byId = UUID_RE.test(ref);
+  if (!byId && !/^[a-z0-9]{1,32}$/i.test(ref)) return null;
+  const { rows } = await db.query(`SELECT * FROM parties WHERE ${byId ? 'id' : 'slug'} = $1`, [byId ? ref : ref.toLowerCase()]);
   if (!rows[0]) return null;
-  const inv = await db.query('SELECT * FROM guests WHERE party_id = $1 ORDER BY id', [partyId]);
+  const inv = await db.query('SELECT * FROM guests WHERE party_id = $1 ORDER BY id', [rows[0].id]);
   return { ...rows[0], guests: inv.rows };
 }
 
@@ -70,17 +56,15 @@ router.post('/rsvp', async (req, res, next) => {
       return res.status(400).render('index', { party, saved: false, error: 'Please enter your address so we can send you an invitation.' });
     }
 
-    if (party.isTest) return res.redirect('/?party_id=test&saved=1');
-
     const client = await db.pool.connect();
     try {
       await client.query('BEGIN');
       for (const [id, value] of updates) {
-        await client.query('UPDATE guests SET rsvp = $1 WHERE id = $2 AND party_id = $3', [value, id, partyId]);
+        await client.query('UPDATE guests SET rsvp = $1 WHERE id = $2 AND party_id = $3', [value, id, party.id]);
       }
       await client.query(
         'UPDATE parties SET address = $1, comments = $2, responded_at = now() WHERE id = $3',
-        [address, comments, partyId]
+        [address, comments, party.id]
       );
       await client.query('COMMIT');
     } catch (err) {
@@ -90,7 +74,7 @@ router.post('/rsvp', async (req, res, next) => {
       client.release();
     }
 
-    res.redirect(`/?party_id=${partyId}&saved=1`);
+    res.redirect(`/?party_id=${party.slug}&saved=1`);
   } catch (err) {
     next(err);
   }
