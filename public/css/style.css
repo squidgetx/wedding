@@ -1,49 +1,246 @@
-:root { --grey: #d9d9d9; --ink: #111; --green: #0d3600; --cream: #fefff7; --cream-dark: #eef2dc; }
-* { box-sizing: border-box; }
-body { margin: 0; font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; color: var(--green); line-height: 1.4; font-size: 1.15rem; background-color: #fefff7;}
+.header {
+  font-size: 33pt;
+  font-family: Funk;
+}
+.details-header {
+  font-size: 1.1em;
+  margin-bottom: 0em;
+}
+.details-content {
+  font-family: boho, "Arial Narrow Bold", sans-serif;
+  margin-top: 0.1em;
+}
+@font-face {
+  font-family: "Funk";
+  src: url("/VelvetoonLavaRegular_demo.otf") format("opentype");
+  font-display: swap;
+}
+@font-face {
+  font-family: "boho";
+  src: url("/retroversion.regular.otf") format("opentype");
+  font-display: swap;
+}
+:root {
+  --grey: #d9d9d9;
+  --ink: #111;
+  --green: #0d3600;
+  --cream: #fefff7;
+  --cream-dark: #eef2dc;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  font-family: "boho", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  color: var(--green);
+  line-height: 1.4;
+  font-size: 1.15rem;
+  background-color: #fefff7;
+}
 /* camp illustration: large, faint, behind everything */
-body { position: relative; overflow-x: hidden; }
-body::before { content: ""; position: absolute; top: 2rem; right: 0; width: min(70vw, 720px); aspect-ratio: 3072 / 4080; background: url(/img/camp.svg) no-repeat right top / contain; opacity: 0.12; pointer-events: none; z-index: -1; }
+body {
+  position: relative;
+  overflow-x: hidden;
+}
+body::before {
+  content: "";
+  position: absolute;
+  top: 2rem;
+  right: 0;
+  width: min(70vw, 720px);
+  aspect-ratio: 3072 / 4080;
+  background: url(/img/camp.svg) no-repeat right top / contain;
+  opacity: 0.12;
+  pointer-events: none;
+  z-index: -1;
+}
 /* on narrow screens the photo covers the top, so hide the page-level art and put it full width behind the details text instead */
 @media (max-width: 700px) {
-  body::before { display: none; }
-  .details { position: relative; }
-  .details::before { content: ""; position: absolute; top: calc(85%); left: 70%; width: 100vw; aspect-ratio: 3072 / 4080; transform: translate(-50%, -50%); background: url(/img/camp.svg) no-repeat center / contain; opacity: 0.12; pointer-events: none; z-index: -1; }
+  body::before {
+    display: none;
+  }
+  .details {
+    position: relative;
+  }
+  .details::before {
+    content: "";
+    position: absolute;
+    top: calc(85%);
+    left: 70%;
+    width: 100vw;
+    aspect-ratio: 3072 / 4080;
+    transform: translate(-50%, -50%);
+    background: url(/img/camp.svg) no-repeat center / contain;
+    opacity: 0.12;
+    pointer-events: none;
+    z-index: -1;
+  }
 }
-main { max-width: 700px; margin: 0 auto; padding: 2rem 1rem 1em; }
-.hero { display: flex; gap: 2rem; align-items: center; flex-wrap: wrap; margin-bottom: 3rem; }
-.divider { border: 0; border-top: 2px dashed var(--green); margin: 0 0 2rem; }
-.photo { width: 280px; max-width: 100%; height: auto; }
-.details { flex: 1 1 280px; font-size: 14pt; }
-.details p { font-weight: 400; }
-.details p.plain, .details strong, .details b { font-style: normal; }
-.notice { background: var(--grey); padding: 1rem; max-width: 640px; }
-.notice.ok { background: #d6ecd2; }
-.invitee { margin: 0 0 1.5rem; display: flex; gap: 1rem; align-items: center; flex-wrap: wrap; }
-.invitee .name { font-weight: bold; padding: 0; margin-right: auto; }
-.choices { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; justify-content: flex-end; margin-left: auto; }
-.choice { display: flex; align-items: center; }
-.choice input { position: absolute; opacity: 0; }
-.choice span { display: inline-block; border: 2px dotted var(--green); color: var(--green); background: var(--cream); padding: 1.1rem 1.5rem; cursor: pointer; }
-.choice:hover span { animation: border-beat 0.6s infinite; }
-.choice input:checked + span { background: var(--green); color: var(--cream); }
-.choice input[value="declined"] + span { border-color: transparent; background: transparent; }
-.choice input[value="declined"]:checked + span { border-color: var(--green); background: var(--green); color: var(--cream); }
-.choice:hover input[value="declined"]:not(:checked) + span { border-color: var(--green); }
-.choice:hover input[value="declined"] + span { animation: none; }
-.choice input:focus-visible + span { outline: 3px solid #36c; }
-form { max-width: 640px; }
-textarea { display: block; width: 100%; margin: 0 0 1rem; padding: 1.1rem 1.5rem; border: 2px dotted var(--green); color: var(--green); background: var(--cream); font: inherit; resize: vertical; }
-textarea:focus { outline: none; border-style: solid; }
-textarea::placeholder { color: var(--green); opacity: 0.6; }
-button { border: 2px dotted var(--green); color: var(--green); background: var(--cream); padding: 1.1rem 2.5rem; font: inherit; cursor: pointer; }
-button:hover { animation: border-beat 0.6s infinite; }
+main {
+  max-width: 700px;
+  margin: 0 auto;
+  padding: 0 1rem 1em;
+}
+.hero {
+  display: flex;
+  gap: 2rem;
+  align-items: center;
+  flex-wrap: wrap;
+  margin-bottom: 3rem;
+}
+.divider {
+  border: 0;
+  border-top: 2px dashed var(--green);
+  margin: 0 0 2rem;
+}
+.photo {
+  width: 280px;
+  max-width: 100%;
+  height: auto;
+}
+.details {
+  flex: 1 1 280px;
+  font-size: 14pt;
+}
+/* side by side: sit the text at the golden ratio (38.2% above / 61.8% below the free space), so it reads slightly above center */
+@media (min-width: 701px) {
+  .details { align-self: stretch; display: flex; flex-direction: column; }
+  .details::before { content: ""; flex: 0.382 1 0; }
+  .details::after { content: ""; flex: 0.618 1 0; }
+}
+.details p.plain,
+.details strong,
+.details b {
+  font-style: normal;
+}
+.notice {
+  background: var(--grey);
+  padding: 1rem;
+  max-width: 640px;
+}
+.notice.ok {
+  background: #d6ecd2;
+}
+.invitee {
+  margin: 0 0 1.5rem;
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.invitee .name {
+  font-weight: bold;
+  padding: 0;
+  margin-right: auto;
+}
+.choices {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  margin-left: auto;
+}
+.choice {
+  display: flex;
+  align-items: center;
+}
+.choice input {
+  position: absolute;
+  opacity: 0;
+}
+.choice span {
+  display: inline-block;
+  border: 2px dotted var(--green);
+  color: var(--green);
+  background: var(--cream);
+  padding: 1.1rem 1.5rem;
+  cursor: pointer;
+}
+.choice:hover span {
+  animation: border-beat 0.6s infinite;
+}
+.choice input:checked + span {
+  background: var(--green);
+  color: var(--cream);
+}
+.choice input[value="declined"] + span {
+  border-color: transparent;
+  background: transparent;
+}
+.choice input[value="declined"]:checked + span {
+  border-color: var(--green);
+  background: var(--green);
+  color: var(--cream);
+}
+.choice:hover input[value="declined"]:not(:checked) + span {
+  border-color: var(--green);
+}
+.choice:hover input[value="declined"] + span {
+  animation: none;
+}
+.choice input:focus-visible + span {
+  outline: 3px solid #36c;
+}
+form {
+  max-width: 640px;
+}
+textarea {
+  display: block;
+  width: 100%;
+  margin: 0 0 1rem;
+  padding: 1.1rem 1.5rem;
+  border: 2px dotted var(--green);
+  color: var(--green);
+  background: var(--cream);
+  font: inherit;
+  resize: vertical;
+}
+textarea:focus {
+  outline: none;
+  border-style: solid;
+}
+textarea::placeholder {
+  color: var(--green);
+  opacity: 0.6;
+}
+button {
+  border: 2px dotted var(--green);
+  color: var(--green);
+  background: var(--cream);
+  padding: 1.1rem 2.5rem;
+  font: inherit;
+  cursor: pointer;
+}
+button:hover {
+  animation: border-beat 0.6s infinite;
+}
 /* 120bpm: 500ms per beat, three beats per cycle */
 @keyframes border-beat {
-  0%, 33.32% { border: 2px dotted; }
-  33.33%, 66.65% { border: 2px dashed; }
-  66.66%, 100% { border: 2px solid; }
+  0%,
+  33.32% {
+    border: 2px dotted;
+  }
+  33.33%,
+  66.65% {
+    border: 2px dashed;
+  }
+  66.66%,
+  100% {
+    border: 2px solid;
+  }
 }
-footer { max-width: 700px; margin: 0 auto; padding: 0 1rem 3rem; font-size: 0.85rem; }
-footer p { max-width: 640px; margin: 0; }
-textarea[hidden] { display: none; }
+footer {
+  max-width: 700px;
+  margin: 0 auto;
+  padding: 0 1rem 3rem;
+  font-size: 0.85rem;
+}
+footer p {
+  max-width: 640px;
+  margin: 0;
+}
+textarea[hidden] {
+  display: none;
+}

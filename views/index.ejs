@@ -8,18 +8,25 @@
 </head>
 <body>
 <main>
+    <p class="header"><strong class="std">
+        we are getting married!
+      </strong>
+    </p>
+    <div>
+
   <section class="hero">
-    <img src="/img/cabinet.jpg" alt="Lillian and Sylvan" class="photo">
+    <img src="/img/flash.jpg" alt="Lillian and Sylvan" class="photo">
+
     <div class="details">
-      <p class="plain"><strong>save the date!</strong><br>
-      we are getting married<br>
-      </p><p>
-      <strong>september 4&ndash;6 2027</strong><br>
+      <p class="details-header">
+      <strong>september 4&ndash;6 2027</strong></p>
+      <p class="details-content">
       camp activities Saturday and Sunday<br>
       ceremony, dinner and dancing Sunday<br>
       breakfast and farewells Monday</p>
-      <p>
-      <b>sylvan lake, hopewell junction NY</b><br>
+      <p class="details-header">
+      <b>sylvan lake, hopewell junction NY</b></p>
+      <p class="details-content">
       a summer camp 90 min north of NYC<br>
       lodging onsite<br>
         details to come</p>
@@ -29,7 +36,7 @@
   <% if (party) { %>
     <hr class="divider">
     <% if (error) { %><p class="notice"><%= error %></p><% } %>
-    <% if (saved) { %><p class="notice ok">we're having a party!</p><% } %>
+    <% if (saved) { %><p class="notice ok"><%= party.invitees.length && party.invitees.every(function (i) { return i.rsvp === 'declined'; }) ? "thanks for letting us know! we'll miss you" : 'welcome to camp' %></p><% } %>
     <form method="post" action="/rsvp" novalidate>
       <input type="hidden" name="party_id" value="<%= party.id %>">
 
@@ -97,7 +104,7 @@
                 note = document.createElement('p');
                 note.id = 'saved-note';
                 note.className = 'notice ok';
-                note.textContent = "We're having a party!";
+                note.textContent = 'welcome to camp'; // only reached when someone is excited
                 form.parentNode.insertBefore(note, form);
               }
               if (!document.getElementById('tdfw-script')) {
