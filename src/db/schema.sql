@@ -1,6 +1,6 @@
 CREATE EXTENSION IF NOT EXISTS pgcrypto;
 
--- A party is a group of invitees who share one invitation (couple, family, ...)
+-- A party is a group of guests who share one invitation (couple, family, ...)
 CREATE TABLE IF NOT EXISTS parties (
   id           uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   name         text NOT NULL,            -- internal label, e.g. "Irene & Jonathan"
@@ -10,7 +10,17 @@ CREATE TABLE IF NOT EXISTS parties (
   created_at   timestamptz NOT NULL DEFAULT now()
 );
 
-CREATE TABLE IF NOT EXISTS invitees (
+-- Rename from the old "invitees" table (no-op on fresh databases)
+DO $$
+BEGIN
+  IF to_regclass('public.invitees') IS NOT NULL AND to_regclass('public.guests') IS NULL THEN
+    ALTER TABLE invitees RENAME TO guests;
+    ALTER INDEX IF EXISTS invitees_party_idx RENAME TO guests_party_idx;
+    ALTER SEQUENCE IF EXISTS invitees_id_seq RENAME TO guests_id_seq;
+  END IF;
+END $$;
+
+CREATE TABLE IF NOT EXISTS guests (
   id       serial PRIMARY KEY,
   party_id uuid NOT NULL REFERENCES parties(id) ON DELETE CASCADE,
   name     text NOT NULL,
@@ -18,4 +28,4 @@ CREATE TABLE IF NOT EXISTS invitees (
   rsvp     text CHECK (rsvp IN ('excited', 'declined'))
 );
 
-CREATE INDEX IF NOT EXISTS invitees_party_idx ON invitees(party_id);
+CREATE INDEX IF NOT EXISTS guests_party_idx ON guests(party_id);

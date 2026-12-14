@@ -14,7 +14,7 @@ function testParty() {
     name: 'Test party',
     address: null,
     comments: null,
-    invitees: [
+    guests: [
       { id: 'test-1', name: 'Test Person', rsvp: null },
       { id: 'test-2', name: 'Test Guest', rsvp: null },
     ],
@@ -26,8 +26,8 @@ async function loadParty(partyId) {
   if (!partyId || !UUID_RE.test(partyId)) return null;
   const { rows } = await db.query('SELECT * FROM parties WHERE id = $1', [partyId]);
   if (!rows[0]) return null;
-  const inv = await db.query('SELECT * FROM invitees WHERE party_id = $1 ORDER BY id', [partyId]);
-  return { ...rows[0], invitees: inv.rows };
+  const inv = await db.query('SELECT * FROM guests WHERE party_id = $1 ORDER BY id', [partyId]);
+  return { ...rows[0], guests: inv.rows };
 }
 
 // Landing / save-the-date page
@@ -47,9 +47,9 @@ router.post('/rsvp', async (req, res, next) => {
     const party = await loadParty(partyId);
     if (!party) return res.status(404).render('index', { party: null, saved: false, error: null });
 
-    // Form fields: rsvp_<inviteeId> = excited | declined
+    // Form fields: rsvp_<guestId> = excited | declined
     const updates = [];
-    for (const inv of party.invitees) {
+    for (const inv of party.guests) {
       const value = req.body[`rsvp_${inv.id}`];
       if (value !== undefined) {
         if (!VALID_RSVP.has(value)) return res.status(400).send('Invalid RSVP value');
@@ -62,9 +62,9 @@ router.post('/rsvp', async (req, res, next) => {
 
     // RSVP choices are optional. Address is required unless everyone in the party declined.
     for (const [id, value] of updates) {
-      party.invitees.find((i) => i.id === id).rsvp = value;
+      party.guests.find((i) => i.id === id).rsvp = value;
     }
-    const allDeclined = party.invitees.every((i) => i.rsvp === 'declined');
+    const allDeclined = party.guests.every((i) => i.rsvp === 'declined');
     if (!address && !allDeclined) {
       party.comments = comments;
       return res.status(400).render('index', { party, saved: false, error: 'Please enter your address so we can send you an invitation.' });
@@ -76,7 +76,7 @@ router.post('/rsvp', async (req, res, next) => {
     try {
       await client.query('BEGIN');
       for (const [id, value] of updates) {
-        await client.query('UPDATE invitees SET rsvp = $1 WHERE id = $2 AND party_id = $3', [value, id, partyId]);
+        await client.query('UPDATE guests SET rsvp = $1 WHERE id = $2 AND party_id = $3', [value, id, partyId]);
       }
       await client.query(
         'UPDATE parties SET address = $1, comments = $2, responded_at = now() WHERE id = $3',

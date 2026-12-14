@@ -2,8 +2,8 @@
 const { pool } = require('./index');
 
 const parties = [
-  { name: 'Irene & Jonathan', invitees: ['Irene', 'Jonathan'] },
-  { name: 'Solo guest', invitees: ['Justin'] },
+  { name: 'Irene & Jonathan', guests: ['Irene', 'Jonathan'] },
+  { name: 'Solo guest', guests: ['Justin'] },
 ];
 
 (async () => {
@@ -14,8 +14,8 @@ const parties = [
       [p.name]
     );
     const id = rows[0].id;
-    for (const name of p.invitees) {
-      await pool.query('INSERT INTO invitees (party_id, name) VALUES ($1, $2)', [id, name]);
+    for (const name of p.guests) {
+      await pool.query('INSERT INTO guests (party_id, name) VALUES ($1, $2)', [id, name]);
     }
     console.log(`${p.name}: ${base}/?party_id=${id}`);
   }

@@ -36,12 +36,12 @@
   <% if (party) { %>
     <hr class="divider">
     <% if (error) { %><p class="notice"><%= error %></p><% } %>
-    <% if (saved) { %><p class="notice ok"><%= party.invitees.length && party.invitees.every(function (i) { return i.rsvp === 'declined'; }) ? "thanks for letting us know! we'll miss you" : 'welcome to camp' %></p><% } %>
+    <% if (saved) { %><p class="notice ok"><%= party.guests.length && party.guests.every(function (i) { return i.rsvp === 'declined'; }) ? "thanks for letting us know! we'll miss you" : 'welcome to camp!' %></p><% } %>
     <form method="post" action="/rsvp" novalidate>
       <input type="hidden" name="party_id" value="<%= party.id %>">
 
-      <% party.invitees.forEach(function (inv) { %>
-        <div class="invitee" role="group" aria-label="<%= inv.name %>">
+      <% party.guests.forEach(function (inv) { %>
+        <div class="guest" role="group" aria-label="<%= inv.name %>">
           <span class="name"><%= inv.name %></span>
           <div class="choices">
           <label class="choice">
@@ -56,12 +56,12 @@
         </div>
       <% }) %>
 
-      <textarea name="address" rows="3" <%= party.invitees.every(function (i) { return i.rsvp === 'declined'; }) ? 'hidden' : '' %> placeholder="please write your address so we can send you a proper invitation"><%= party.address || '' %></textarea>
+      <textarea name="address" rows="3" <%= party.guests.every(function (i) { return i.rsvp === 'declined'; }) ? 'hidden' : '' %> placeholder="please write your address so we can send you a proper invitation"><%= party.address || '' %></textarea>
       <textarea name="comments" rows="3" placeholder="comments/questions?"><%= party.comments || '' %></textarea>
       <button type="submit">save</button>
     </form>
     <script>
-      // Address box is shown (and required) unless every invitee has chosen "can't attend".
+      // Address box is shown (and required) unless every guest has chosen "can't attend".
       (function () {
         var form = document.querySelector('form');
         var address = form.elements.address;
@@ -104,7 +104,7 @@
                 note = document.createElement('p');
                 note.id = 'saved-note';
                 note.className = 'notice ok';
-                note.textContent = 'welcome to camp'; // only reached when someone is excited
+                note.textContent = 'welcome to camp!'; // only reached when someone is excited
                 form.parentNode.insertBefore(note, form);
               }
               if (!document.getElementById('tdfw-script')) {

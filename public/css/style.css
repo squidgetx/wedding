@@ -122,14 +122,14 @@ main {
 .notice.ok {
   background: #d6ecd2;
 }
-.invitee {
+.guest {
   margin: 0 0 1.5rem;
   display: flex;
   gap: 1rem;
   align-items: center;
   flex-wrap: wrap;
 }
-.invitee .name {
+.guest .name {
   font-weight: bold;
   padding: 0;
   margin-right: auto;
