@@ -79,6 +79,27 @@
         form.addEventListener('change', update);
         update();
 
+        // On the first RSVP click, slowly (0.5s) scroll down so the rest of the form
+        // (address, comments, save) comes into view. Never scrolls up.
+        var scrolled = false;
+        form.addEventListener('change', function (e) {
+          if (scrolled || e.target.type !== 'radio') return;
+          scrolled = true;
+          var start = window.pageYOffset;
+          var maxY = document.documentElement.scrollHeight - window.innerHeight;
+          var target = Math.min(maxY, start + form.getBoundingClientRect().bottom - window.innerHeight + 24);
+          if (target <= start) return;
+          var t0 = null;
+          function step(t) {
+            if (t0 === null) t0 = t;
+            var p = Math.min(1, (t - t0) / 500);
+            var eased = p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2; // ease in-out
+            window.scrollTo(0, start + (target - start) * eased);
+            if (p < 1) requestAnimationFrame(step);
+          }
+          requestAnimationFrame(step);
+        });
+
         // Instead of the browser's validation bubble: focus the address box and
         // change its placeholder to a friendly nudge.
         var nudges = 0;
