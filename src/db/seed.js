@@ -10,9 +10,9 @@ const parties = [
 (async () => {
   const base = process.env.BASE_URL || `http://localhost:${process.env.PORT || 3000}`;
   for (const p of parties) {
-    const { id, slug } = await insertParty(pool, p.name);
+    const { slug } = await insertParty(pool, p.name);
     for (const name of p.guests) {
-      await pool.query('INSERT INTO guests (party_id, name) VALUES ($1, $2)', [id, name]);
+      await pool.query('INSERT INTO guests (party_slug, name) VALUES ($1, $2)', [slug, name]);
     }
     console.log(`${p.name}: ${base}/${slug}`);
   }

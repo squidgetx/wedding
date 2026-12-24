@@ -2,17 +2,14 @@ const express = require('express');
 const db = require('../db');
 
 const router = express.Router();
-const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const VALID_RSVP = new Set(['excited', 'declined']);
 
-// A party is addressed by its short slug (/k7m2qx); the full UUID also works.
+// A party is addressed by its short slug (/k7m2qx).
 async function loadParty(ref) {
-  if (!ref || typeof ref !== 'string') return null;
-  const byId = UUID_RE.test(ref);
-  if (!byId && !/^[a-z0-9]{1,32}$/i.test(ref)) return null;
-  const { rows } = await db.query(`SELECT * FROM parties WHERE ${byId ? 'id' : 'slug'} = $1`, [byId ? ref : ref.toLowerCase()]);
+  if (!ref || typeof ref !== 'string' || !/^[a-z0-9]{1,32}$/i.test(ref)) return null;
+  const { rows } = await db.query('SELECT * FROM parties WHERE slug = $1', [ref.toLowerCase()]);
   if (!rows[0]) return null;
-  const inv = await db.query('SELECT * FROM guests WHERE party_id = $1 ORDER BY id', [rows[0].id]);
+  const inv = await db.query('SELECT * FROM guests WHERE party_slug = $1 ORDER BY id', [rows[0].slug]);
   return { ...rows[0], guests: inv.rows };
 }
 
@@ -71,11 +68,11 @@ router.post('/rsvp', async (req, res, next) => {
     try {
       await client.query('BEGIN');
       for (const [id, value] of updates) {
-        await client.query('UPDATE guests SET rsvp = $1 WHERE id = $2 AND party_id = $3', [value, id, party.id]);
+        await client.query('UPDATE guests SET rsvp = $1 WHERE id = $2 AND party_slug = $3', [value, id, party.slug]);
       }
       await client.query(
-        'UPDATE parties SET address = $1, comments = $2, responded_at = now() WHERE id = $3',
-        [address, comments, party.id]
+        'UPDATE parties SET address = $1, comments = $2, responded_at = now() WHERE slug = $3',
+        [address, comments, party.slug]
       );
       await client.query('COMMIT');
     } catch (err) {
