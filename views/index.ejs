@@ -104,6 +104,11 @@
         // change its placeholder to a friendly nudge.
         var nudges = 0;
 
+        // ?plus: invite them to ask about bringing a guest, via the comments placeholder.
+        if (new URLSearchParams(location.search).has('plus')) {
+          form.elements.comments.placeholder += ' would you like to bring a guest?';
+        }
+
         form.addEventListener('submit', function (e) {
           if (address.required && !address.value.trim()) {
             e.preventDefault();
