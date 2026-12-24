@@ -5,7 +5,7 @@ const router = express.Router();
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const VALID_RSVP = new Set(['excited', 'declined']);
 
-// A party is addressed by its short slug (?party_id=k7m2qx); the full UUID also works.
+// A party is addressed by its short slug (/k7m2qx); the full UUID also works.
 async function loadParty(ref) {
   if (!ref || typeof ref !== 'string') return null;
   const byId = UUID_RE.test(ref);
@@ -16,10 +16,21 @@ async function loadParty(ref) {
   return { ...rows[0], guests: inv.rows };
 }
 
-// Landing / save-the-date page
+// Landing / save-the-date page. ?party_id= is the older link form, still honoured.
 router.get('/', async (req, res, next) => {
   try {
     const party = await loadParty(req.query.party_id);
+    res.render('index', { party, saved: req.query.saved === '1', error: null });
+  } catch (err) {
+    next(err);
+  }
+});
+
+// A party's own link: /<slug>. An unknown code shows the page without the RSVP form.
+router.get('/:slug', async (req, res, next) => {
+  if (!/^([a-z0-9]{6}|test)$/i.test(req.params.slug)) return next();
+  try {
+    const party = await loadParty(req.params.slug);
     res.render('index', { party, saved: req.query.saved === '1', error: null });
   } catch (err) {
     next(err);
@@ -74,7 +85,7 @@ router.post('/rsvp', async (req, res, next) => {
       client.release();
     }
 
-    res.redirect(`/?party_id=${party.slug}&saved=1`);
+    res.redirect(`/${party.slug}?saved=1`);
   } catch (err) {
     next(err);
   }

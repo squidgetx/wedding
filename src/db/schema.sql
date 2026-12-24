@@ -10,7 +10,7 @@ CREATE TABLE IF NOT EXISTS parties (
   created_at   timestamptz NOT NULL DEFAULT now()
 );
 ALTER TABLE parties ADD COLUMN IF NOT EXISTS is_test boolean NOT NULL DEFAULT false;
--- Short public id used in RSVP links (?party_id=<slug>). Backfilled and made NOT NULL by migrate.js.
+-- Short public id used in RSVP links (/<slug>). Backfilled and made NOT NULL by migrate.js.
 ALTER TABLE parties ADD COLUMN IF NOT EXISTS slug text;
 CREATE UNIQUE INDEX IF NOT EXISTS parties_slug_idx ON parties(slug);
 
@@ -34,7 +34,7 @@ CREATE TABLE IF NOT EXISTS guests (
 
 CREATE INDEX IF NOT EXISTS guests_party_idx ON guests(party_id);
 
--- Test party, reachable at /?party_id=test
+-- Test party, reachable at /test
 DO $$
 BEGIN
   IF NOT EXISTS (SELECT 1 FROM parties WHERE id = '00000000-0000-4000-8000-000000000001') THEN

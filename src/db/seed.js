@@ -14,7 +14,7 @@ const parties = [
     for (const name of p.guests) {
       await pool.query('INSERT INTO guests (party_id, name) VALUES ($1, $2)', [id, name]);
     }
-    console.log(`${p.name}: ${base}/?party_id=${slug}`);
+    console.log(`${p.name}: ${base}/${slug}`);
   }
   await pool.end();
 })().catch((err) => {
