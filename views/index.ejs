@@ -133,7 +133,7 @@
                 note.textContent = 'welcome to camp!'; // only reached when someone is excited
                 form.parentNode.insertBefore(note, form);
               }
-              if (!new URLSearchParams(location.search).has('notdfw') && !document.getElementById('tdfw-script')) {
+              if (!<%= party.notdfw ? 'true' : 'false' %> && !document.getElementById('tdfw-script')) {
                 var s = document.createElement('script');
                 s.id = 'tdfw-script';
                 s.src = '/js/tdfw.js';

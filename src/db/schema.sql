@@ -13,6 +13,8 @@ ALTER TABLE parties ADD COLUMN IF NOT EXISTS is_test boolean NOT NULL DEFAULT fa
 -- Short public id used in RSVP links (/<slug>). Backfilled and made NOT NULL by migrate.js.
 ALTER TABLE parties ADD COLUMN IF NOT EXISTS slug text;
 CREATE UNIQUE INDEX IF NOT EXISTS parties_slug_idx ON parties(slug);
+-- Skip the tdfw celebration after an "excited" RSVP.
+ALTER TABLE parties ADD COLUMN IF NOT EXISTS notdfw boolean NOT NULL DEFAULT false;
 
 -- Rename from the old "invitees" table (no-op on fresh databases)
 DO $$
